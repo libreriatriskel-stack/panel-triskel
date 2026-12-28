@@ -267,7 +267,7 @@ $('resX').onclick=async e=>{if(e.target.id!=='usar'||!nuevo)return;if(!S.db)retu
     const meta={v,n,f:hoy()};await S.db.doc('config/catalogo').set(meta);S.meta=meta;usarProd(nuevo,meta.f);$('resX').innerHTML='<p style="margin-top:12px">Lista actualizada.</p>';$('xls').value='';
     if(viejo)for(let i=0;i<viejo.n;i++)await S.db.doc(`catalogo/${viejo.v}-${i}`).delete().catch(()=>{})
   }catch{$('resX').innerHTML='<p style="margin-top:12px">No se pudo guardar. Sigue la lista anterior. Probá de nuevo.</p>'}};
-const cargaCat=async m=>{if(!m||m.v===S.meta?.v)return;const r=[];for(let i=0;i<m.n;i++){const d=await S.db.doc(`catalogo/${m.v}-${i}`).get();if(!d.exists)return;r.push(...JSON.parse(d.data().r))}S.meta=m;usarProd(r,m.f)};
+const cargaCat=async m=>{if(!m||m.v===S.meta?.v)return;const ds=await Promise.all(Array.from({length:m.n},(_,i)=>S.db.doc(`catalogo/${m.v}-${i}`).get()));if(ds.some(d=>!d.exists))return;const r=ds.flatMap(d=>JSON.parse(d.data().r));S.meta=m;usarProd(r,m.f)};
 // Navegación y arranque
 const pintar=()=>{pintaL();pintaM();pintaF()};
 const VS=['listas','mercadolibre','faltantes','articulos'];
@@ -284,12 +284,12 @@ auth.onAuthStateChanged(async u=>{if(!u)return puerta('Ingresá con tu mail.',tr
   try{const s=await fs.collection('staff').doc(u.uid).get();if(!s.exists)return puerta(`Tu usuario (${u.email}) todavía no está habilitado. Entrá al mostrador del Club y pasale tu código al dueño.`,false,true);
     andando=true;$('puerta').hidden=true;$('app').hidden=false;$('aCheq').hidden=s.data().rol!=='admin';arranca()}
   catch{puerta('No se pudo conectar. Revisá tu internet y recargá la página.',false,true)}});
-function arranca(){ir();S.db=base;$('resA').textContent='Todavía no hay artículos. Subí el Excel de Kiboo.';
+function arranca(){const q=$('q'),ph=q.placeholder;let faltan=2,primera=true;q.disabled=true;q.placeholder='Cargando productos…';const listo=()=>{if(--faltan)return;q.disabled=false;q.placeholder=ph;if(!$('s-faltantes').hidden)ir()};ir();S.db=base;$('resA').textContent='Todavía no hay artículos. Subí el Excel de Kiboo.';
   const err=()=>avisa('Se cortó la conexión con los datos guardados. Recargá la página.'),j=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});
   j('marcas.json').then(m=>{for(const x of m)if(!S.marcas.some(y=>y.nombre===x.nombre))S.marcas.push(x);pintar()}).catch(()=>{});
-  j('web.json').then(w=>{W.pre=w.pre;for(const f of w.filas){if(f[0]&&!W.p.has(f[0]))W.p.set(f[0],f);for(const v of f[3])if(!W.v.has(v[0]))W.v.set(v[0],[f,v])}pintaH()}).catch(()=>avisa('No se pudieron cargar los colores y las fotos. El resto funciona igual.'));
+  j('web.json').then(w=>{W.pre=w.pre;for(const f of w.filas){if(f[0]&&!W.p.has(f[0]))W.p.set(f[0],f);for(const v of f[3])if(!W.v.has(v[0]))W.v.set(v[0],[f,v])}pintaH()}).catch(()=>avisa('No se pudieron cargar los colores y las fotos. El resto funciona igual.')).finally(listo);
   for(const c of['listas','ml','falt'])base.collection(c).onSnapshot(s=>{S[c]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));pintar()},err);
-  base.doc('config/catalogo').onSnapshot(s=>s.exists&&cargaCat(s.data()).catch(err),err)}
+  base.doc('config/catalogo').onSnapshot(s=>(s.exists?cargaCat(s.data()):Promise.resolve()).catch(err).finally(()=>{if(primera){primera=false;listo()}}),err)}
 }
 </script>
 </body>
