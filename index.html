@@ -59,6 +59,7 @@ span.foto{background:var(--fill)}
 <a href="#listas">Listas de precios <i id="nL" hidden></i></a>
 <a href="#mercadolibre">Mercado Libre</a>
 <a href="#faltantes">Faltantes <i id="nF" hidden></i></a>
+<a href="#flyer">Flyer de ofertas</a>
 <a href="#articulos">Artículos de Kiboo</a>
 <hr>
 <a href="https://triskel-envios.netlify.app" target="_blank" rel="noopener">Envíos <span>↗</span></a>
@@ -115,6 +116,23 @@ span.foto{background:var(--fill)}
 <label>Proveedor<select id="pF"></select></label><label>Marca<select id="mF"></select></label></div>
 <div id="outF"></div>
 </section>
+<style>
+.fl{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:28px;align-items:start}.fl label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.flc{display:grid;gap:12px}.of{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}.ofc{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center}.of summary{cursor:pointer;color:var(--blue);min-height:32px}.of details label{margin-top:8px}
+#flPv{width:100%;min-height:500px;border:1px solid var(--line);border-radius:10px;background:#e9edf4;display:block}.flb{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+@media(max-width:1000px){.fl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="s-flyer" hidden>
+<div class="head"><div><h1>Flyer de ofertas</h1><p class="soft" id="flEst">Los cambios se guardan solos.</p></div></div>
+<div class="tabs" id="flTabs" style="margin-bottom:18px"></div>
+<div class="fl"><div class="flc">
+<label>Nombre del tema<input id="flNom" maxlength="30"></label>
+<label>Encabezado<select id="flEnc"></select></label><label id="flUrlW" hidden>Enlace de la imagen (empieza con https)<input id="flUrl" maxlength="500"></label>
+<label>Estilo de los recuadros<select id="flSt"></select></label>
+<div class="flc" id="flOf"></div>
+<div class="flb"><button type="button" class="link" id="flLimpia">Borrar las 6 ofertas</button><button type="button" class="link" id="flDel">Borrar este tema</button></div></div>
+<div><div class="flb"><button type="button" class="main" id="flHtml">Copiar para el mail</button><button type="button" id="flJpg">Descargar imagen</button><button type="button" id="flPdf">Imprimir o PDF</button></div><iframe id="flPv" title="Vista previa del flyer"></iframe></div></div>
+</section>
 <section id="s-articulos" hidden>
 <div class="head"><div><h1>Artículos de Kiboo</h1><p class="soft" id="resA">Cargando…</p></div></div>
 <div class="scan"><h2>Actualizar la lista</h2>
@@ -151,6 +169,7 @@ dialog form{display:grid;gap:12px}dialog label{display:grid;gap:4px;font-weight:
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="../club-triskel/config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="flyer/flyer.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -270,7 +289,7 @@ $('resX').onclick=async e=>{if(e.target.id!=='usar'||!nuevo)return;if(!S.db)retu
 const cargaCat=async m=>{if(!m||m.v===S.meta?.v)return;const ds=await Promise.all(Array.from({length:m.n},(_,i)=>S.db.doc(`catalogo/${m.v}-${i}`).get()));if(ds.some(d=>!d.exists))return;const r=ds.flatMap(d=>JSON.parse(d.data().r));S.meta=m;usarProd(r,m.f)};
 // Navegación y arranque
 const pintar=()=>{pintaL();pintaM();pintaF()};
-const VS=['listas','mercadolibre','faltantes','articulos'];
+const VS=['listas','mercadolibre','faltantes','flyer','articulos'];
 const ir=()=>{const h=VS.includes(location.hash.slice(1))?location.hash.slice(1):'listas';VS.forEach(v=>$('s-'+v).hidden=v!==h);document.querySelectorAll('nav a[href^="#"]').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(h==='faltantes'&&matchMedia('(min-width:821px)').matches)$('q').focus()};
 addEventListener('hashchange',ir);document.addEventListener('click',e=>{if(e.target.matches('[data-x]'))e.target.closest('dialog').close()});
 const avisa=t=>{$('aviso').textContent=t;$('aviso').hidden=!t};
@@ -284,7 +303,7 @@ auth.onAuthStateChanged(async u=>{if(!u)return puerta('Ingresá con tu mail.',tr
   try{const s=await fs.collection('staff').doc(u.uid).get();if(!s.exists)return puerta(`Tu usuario (${u.email}) todavía no está habilitado. Entrá al mostrador del Club y pasale tu código al dueño.`,false,true);
     andando=true;$('puerta').hidden=true;$('app').hidden=false;$('aCheq').hidden=s.data().rol!=='admin';arranca()}
   catch{puerta('No se pudo conectar. Revisá tu internet y recargá la página.',false,true)}});
-function arranca(){const q=$('q'),ph=q.placeholder;let faltan=2,primera=true;q.disabled=true;q.placeholder='Cargando productos…';const listo=()=>{if(--faltan)return;q.disabled=false;q.placeholder=ph;if(!$('s-faltantes').hidden)ir()};ir();S.db=base;$('resA').textContent='Todavía no hay artículos. Subí el Excel de Kiboo.';
+function arranca(){const q=$('q'),ph=q.placeholder;let faltan=2,primera=true;q.disabled=true;q.placeholder='Cargando productos…';const listo=()=>{if(--faltan)return;q.disabled=false;q.placeholder=ph;if(!$('s-faltantes').hidden)ir();flyer()};ir();S.db=base;const flyer=armaFlyer({$,E,db:base,busca,variante,webDe,foto,url,toast,W,exactoWeb:t=>{const w=W.p.get(t.trim());return w&&(idx.b.get(w[0])?.[0]||deWeb(w))}});$('resA').textContent='Todavía no hay artículos. Subí el Excel de Kiboo.';
   const err=()=>avisa('Se cortó la conexión con los datos guardados. Recargá la página.'),j=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});
   j('marcas.json').then(m=>{for(const x of m)if(!S.marcas.some(y=>y.nombre===x.nombre))S.marcas.push(x);pintar()}).catch(()=>{});
   j('web.json').then(w=>{W.pre=w.pre;for(const f of w.filas){if(f[0]&&!W.p.has(f[0]))W.p.set(f[0],f);for(const v of f[3])if(!W.v.has(v[0]))W.v.set(v[0],[f,v])}pintaH()}).catch(()=>avisa('No se pudieron cargar los colores y las fotos. El resto funciona igual.')).finally(listo);
