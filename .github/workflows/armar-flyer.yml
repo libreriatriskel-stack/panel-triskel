@@ -1,0 +1,18 @@
+name: Armar encabezados del flyer
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --break-system-packages pillow qrcode
+      - run: bash flyer/armar.sh
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A flyer
+          git diff --cached --quiet || { git commit -m "Armar encabezados del flyer" && git pull --rebase && git push; }
