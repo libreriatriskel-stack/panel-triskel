@@ -127,7 +127,9 @@ span.foto{background:var(--fill)}
 <div class="tabs" id="flTabs" style="margin-bottom:18px"></div>
 <div class="fl"><div class="flc">
 <label>Nombre del tema<input id="flNom" maxlength="30"></label>
-<label>Encabezado<select id="flEnc"></select></label><label id="flUrlW" hidden>Enlace de la imagen (empieza con https)<input id="flUrl" maxlength="500"></label>
+<label>Encabezado<select id="flEnc"></select></label><label id="flUrlW" hidden>Enlace de la imagen del encabezado<input id="flUrl" maxlength="500" placeholder="https://…"></label>
+<label>Pie de página<select id="flPie"></select></label><label id="flPieW" hidden>Enlace de la imagen del pie<input id="flPieUrl" maxlength="500" placeholder="https://…"></label>
+<div class="two"><label>WhatsApp<input id="flWa" maxlength="30"></label><label>Página web<input id="flWeb" maxlength="100"></label></div><p class="small soft">Al tocar el pie se abre ese WhatsApp y al tocar el encabezado, la web. Valen para todos los temas.</p>
 <label>Estilo de los recuadros<select id="flSt"></select></label>
 <div class="flc" id="flOf"></div>
 <div class="flb"><button type="button" class="link" id="flLimpia">Borrar las 6 ofertas</button><button type="button" class="link" id="flDel">Borrar este tema</button></div></div>
@@ -169,7 +171,7 @@ dialog form{display:grid;gap:12px}dialog label{display:grid;gap:4px;font-weight:
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="../club-triskel/config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
-<script src="flyer/flyer.js"></script>
+<script src="flyer/flyer.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
