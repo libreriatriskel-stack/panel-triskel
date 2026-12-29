@@ -2,14 +2,6 @@
 # Arma los encabezados y el pie del flyer a partir de diseno.html
 set -e
 cd "$(dirname "$0")"
-# La primera vez saca la foto del flyer original (attachment.txt) y borra ese archivo
-if [ -f attachment.txt ]; then
-python3 - <<'P'
-import re,base64
-open('foto.jpg','wb').write(base64.b64decode(re.search(r"hdr:'data:image/jpeg;base64,([^']+)'",open('attachment.txt',encoding='utf-8').read())[1]))
-P
-rm attachment.txt
-fi
 # El logo es el mismo del panel, con "LIBRERIA" en oscuro para fondo blanco
 python3 - <<'P'
 import qrcode
