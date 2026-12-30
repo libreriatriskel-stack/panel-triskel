@@ -59,6 +59,7 @@ span.foto{background:var(--fill)}
 <a href="#listas">Listas de precios <i id="nL" hidden></i></a>
 <a href="#mercadolibre">Mercado Libre</a>
 <a href="#faltantes">Faltantes <i id="nF" hidden></i></a>
+<a href="#stock">Ajustes de stock <i id="nS" hidden></i></a>
 <a href="#flyer">Flyer de ofertas</a>
 <a href="#articulos">Artículos de Kiboo</a>
 <hr>
@@ -97,7 +98,7 @@ span.foto{background:var(--fill)}
 <style>
 .scan{background:var(--fill);border-radius:12px;padding:18px;margin-bottom:22px}
 .scan label{font-weight:600}
-#q{font-size:20px;min-height:56px;margin-top:6px}
+#q,.grande{font-size:20px;min-height:56px;margin-top:6px}
 .hit{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:4px 12px;width:100%;text-align:left;font-weight:400;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:10px 4px}
 .hit:hover{background:var(--bg)}
 .row.F{grid-template-columns:44px 52px minmax(0,1fr) 100px 210px}
@@ -122,6 +123,18 @@ span.foto{background:var(--fill)}
 #flPv{width:100%;min-height:500px;border:1px solid var(--line);border-radius:10px;background:#e9edf4;display:block}.flb{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 @media(max-width:1000px){.fl{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+.row.K{grid-template-columns:minmax(0,1fr) auto}.mv{display:grid;grid-template-columns:52px 122px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:8px}.mvn{margin-left:64px}
+.ksel{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center}#kRes{display:grid;gap:8px;background:var(--fill);border-radius:10px;padding:12px}#dK{width:min(560px,calc(100vw - 24px))}#kCaja,#kUso{display:grid;gap:12px}
+@media(max-width:700px){.row.K{grid-template-columns:minmax(0,1fr)}.row.K .acts{justify-content:flex-start}.mv{grid-template-columns:52px minmax(0,1fr)}.mv>div{grid-column:2}.mv .foto{grid-row:1/3;align-self:start}}
+</style>
+<section id="s-stock" hidden>
+<div class="head"><div><h1>Ajustes de stock</h1><p class="soft">Lo que se usa en el local y las cajas que se abren para vender por unidad.</p></div></div>
+<div class="scan"><label for="qK">Escaneá el producto o la caja, o escribí el código o el nombre</label>
+<input id="qK" class="grande" autocomplete="off" placeholder="Ej.: resma ledesma o bic opaco caja"><div id="hK"></div></div>
+<div class="filF"><div class="tabs" id="tS"></div><div id="kTodo" hidden><button type="button" class="link" id="kTot">Copiar totales</button><button type="button" class="link" id="kPas">Marcar todo como pasado</button></div></div>
+<div id="outS" style="margin-top:14px"></div>
+</section>
 <section id="s-flyer" hidden>
 <div class="head"><div><h1>Flyer de ofertas</h1><p class="soft" id="flEst">Los cambios se guardan solos.</p></div></div>
 <div class="tabs" id="flTabs" style="margin-bottom:18px"></div>
@@ -165,6 +178,16 @@ dialog form{display:grid;gap:12px}dialog label{display:grid;gap:4px;font-weight:
 <div class="two"><label>Cantidad<input id="fCant" type="number" min="1" max="9999" required inputmode="numeric"></label><label>Quién anota<input id="fQuien" maxlength="30" autocomplete="off"></label></div>
 <label>Nota<input id="fNota" maxlength="200" placeholder="Ej.: lo pidió un cliente"></label>
 <div class="fin"><button type="button" data-x>Cancelar</button><button class="main">Anotar faltante</button></div></form></dialog>
+<dialog id="dK"><form id="fK"><div class="fcab"><div id="kFoto"></div><div><h2 id="kNom"></h2><p class="soft small" id="kDet"></p></div></div>
+<div class="tabs" id="kModo"><button type="button" data-m="uso">Uso interno</button><button type="button" data-m="caja">Abrir una caja</button></div>
+<div><strong>Color o modelo</strong><div class="cols" id="kCol"></div></div>
+<div class="two"><label><span id="kCantT"></span><input id="kCant" type="number" min="1" max="9999" required inputmode="numeric"></label><label>Quién anota<input id="kQuien" maxlength="30" autocomplete="off" required></label></div>
+<div id="kUso"><label>Motivo<select id="kMot"><option>Fotocopiadora</option><option>Uso del local</option><option>Roto o fallado</option><option>Otro</option></select></label></div>
+<div id="kCaja"><label>Unidades que trae cada caja<input id="kUni" type="number" min="1" max="9999" inputmode="numeric"></label>
+<div><strong>Producto suelto que se agrega</strong><div id="kBus"><input id="qS" autocomplete="off" aria-label="Buscar el producto suelto" placeholder="Escaneá o buscá el que se vende por unidad" style="margin-top:4px"><div id="hS"></div></div>
+<div id="kSu" hidden><div class="ksel" id="kSuN" style="margin-top:6px"></div><div><strong class="small">Color del suelto</strong><div class="cols" id="kSuC"></div></div></div></div></div>
+<label>Nota<input id="kNota" maxlength="200"></label><div id="kRes" aria-live="polite"></div><p class="aviso" id="kErr" role="alert" hidden style="margin:0"></p>
+<div class="fin"><button type="button" data-x>Cancelar</button><button class="main">Anotar</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Deshacer</button></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -172,6 +195,7 @@ dialog form{display:grid;gap:12px}dialog label{display:grid;gap:4px;font-weight:
 <script src="../club-triskel/config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script src="flyer/flyer.js?v=2"></script>
+<script src="stock.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -180,7 +204,7 @@ const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const fe=f=>{if(!f)return 'Sin fecha';const[y,m,d]=f.split('-');return d?`${+d}/${+m}/${y}`:m?`${MES[m-1]} ${y}`:y};
 const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const S={base:[],listas:{},marcas:[],ml:{},falt:{},prod:[],provs:[],fechaProd:'',web:null,vL:'todas',vM:'con',vF:'falta',fp:'',fm:'',db:null};
+const S={base:[],listas:{},marcas:[],ml:{},falt:{},mov:{},cajas:{},prod:[],provs:[],fechaProd:'',web:null,vL:'todas',vM:'con',vF:'falta',fp:'',fm:'',db:null};
 const idx={c:new Map,b:new Map,r:new Map,p:new Map,m:new Map};
 const W={p:new Map,v:new Map,pre:''}; // datos de la web: producto por código y variante por código
 const url=f=>!f?'':/^https:\/\//.test(f)?f:W.pre+f;
@@ -290,9 +314,10 @@ $('resX').onclick=async e=>{if(e.target.id!=='usar'||!nuevo)return;if(!S.db)retu
   }catch{$('resX').innerHTML='<p style="margin-top:12px">No se pudo guardar. Sigue la lista anterior. Probá de nuevo.</p>'}};
 const cargaCat=async m=>{if(!m||m.v===S.meta?.v)return;const ds=await Promise.all(Array.from({length:m.n},(_,i)=>S.db.doc(`catalogo/${m.v}-${i}`).get()));if(ds.some(d=>!d.exists))return;const r=ds.flatMap(d=>JSON.parse(d.data().r));S.meta=m;usarProd(r,m.f)};
 // Navegación y arranque
-const pintar=()=>{pintaL();pintaM();pintaF()};
-const VS=['listas','mercadolibre','faltantes','flyer','articulos'];
-const ir=()=>{const h=VS.includes(location.hash.slice(1))?location.hash.slice(1):'listas';VS.forEach(v=>$('s-'+v).hidden=v!==h);document.querySelectorAll('nav a[href^="#"]').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if(h==='faltantes'&&matchMedia('(min-width:821px)').matches)$('q').focus()};
+const pintaS=armaStock({$,E,S,W,idx,norm,hoy,fe,busca,variante,webDe,deWeb,foto,url,toast,tabs,guardar});
+const pintar=()=>{pintaL();pintaM();pintaF();pintaS()};
+const VS=['listas','mercadolibre','faltantes','stock','flyer','articulos'];
+const ir=()=>{const h=VS.includes(location.hash.slice(1))?location.hash.slice(1):'listas';VS.forEach(v=>$('s-'+v).hidden=v!==h);document.querySelectorAll('nav a[href^="#"]').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);if((h==='faltantes'||h==='stock')&&matchMedia('(min-width:821px)').matches)$(h==='stock'?'qK':'q').focus()};
 addEventListener('hashchange',ir);document.addEventListener('click',e=>{if(e.target.matches('[data-x]'))e.target.closest('dialog').close()});
 const avisa=t=>{$('aviso').textContent=t;$('aviso').hidden=!t};
 firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),fs=firebase.firestore();
@@ -305,11 +330,11 @@ auth.onAuthStateChanged(async u=>{if(!u)return puerta('Ingresá con tu mail.',tr
   try{const s=await fs.collection('staff').doc(u.uid).get();if(!s.exists)return puerta(`Tu usuario (${u.email}) todavía no está habilitado. Entrá al mostrador del Club y pasale tu código al dueño.`,false,true);
     andando=true;$('puerta').hidden=true;$('app').hidden=false;$('aCheq').hidden=s.data().rol!=='admin';arranca()}
   catch{puerta('No se pudo conectar. Revisá tu internet y recargá la página.',false,true)}});
-function arranca(){const q=$('q'),ph=q.placeholder;let faltan=2,primera=true;q.disabled=true;q.placeholder='Cargando productos…';const listo=()=>{if(--faltan)return;q.disabled=false;q.placeholder=ph;if(!$('s-faltantes').hidden)ir();flyer()};ir();S.db=base;const flyer=armaFlyer({$,E,db:base,busca,variante,webDe,foto,url,toast,W,exactoWeb:t=>{const w=W.p.get(t.trim());return w&&(idx.b.get(w[0])?.[0]||deWeb(w))}});$('resA').textContent='Todavía no hay artículos. Subí el Excel de Kiboo.';
+function arranca(){const Q=[$('q'),$('qK')].map(q=>[q,q.placeholder]);let faltan=2,primera=true;for(const[q]of Q){q.disabled=true;q.placeholder='Cargando productos…'}const listo=()=>{if(--faltan)return;for(const[q,ph]of Q){q.disabled=false;q.placeholder=ph}if(!$('s-faltantes').hidden||!$('s-stock').hidden)ir();flyer()};ir();S.db=base;const flyer=armaFlyer({$,E,db:base,busca,variante,webDe,foto,url,toast,W,exactoWeb:t=>{const w=W.p.get(t.trim());return w&&(idx.b.get(w[0])?.[0]||deWeb(w))}});$('resA').textContent='Todavía no hay artículos. Subí el Excel de Kiboo.';
   const err=()=>avisa('Se cortó la conexión con los datos guardados. Recargá la página.'),j=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});
   j('marcas.json').then(m=>{for(const x of m)if(!S.marcas.some(y=>y.nombre===x.nombre))S.marcas.push(x);pintar()}).catch(()=>{});
   j('web.json').then(w=>{W.pre=w.pre;for(const f of w.filas){if(f[0]&&!W.p.has(f[0]))W.p.set(f[0],f);for(const v of f[3])if(!W.v.has(v[0]))W.v.set(v[0],[f,v])}pintaH()}).catch(()=>avisa('No se pudieron cargar los colores y las fotos. El resto funciona igual.')).finally(listo);
-  for(const c of['listas','ml','falt'])base.collection(c).onSnapshot(s=>{S[c]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));pintar()},err);
+  for(const c of['listas','ml','falt','mov','cajas'])base.collection(c).onSnapshot(s=>{S[c]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));pintar()},err);
   base.doc('config/catalogo').onSnapshot(s=>(s.exists?cargaCat(s.data()):Promise.resolve()).catch(err).finally(()=>{if(primera){primera=false;listo()}}),err)}
 }
 </script>
